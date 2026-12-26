@@ -2,13 +2,25 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Run a physics experiment from a scene file, render it as an MP4 and query the saved trajectory. Python handles scene construction and analysis. C11 kernels advance the simulation. An AI agent can use the same operations through a structured tool interface.
+Simulate a three-body orbit, drop water onto a spring-mounted sheet or track heat spreading across a circuit board. Build scenes in Python or JSON, render a video and query the recorded motion. An AI agent can use the same experiments through a structured tool interface.
 
-[Quick start](#quick-start) · [Measurements](#measurements) · [Examples](examples) · [Agent integration](#agent-integration) · [Testing](#testing)
+[Gallery](#simulation-gallery) · [Quick start](#quick-start) · [Scene index](#scene-index) · [Measurements](#measurements) · [Agent integration](#agent-integration) · [Testing](#testing)
 
-![A figure-eight orbit of three equal masses, a double pendulum tracing its path, and a drop striking a shallow pool and sending beads of water into the air. Each panel has its own clock.](docs/figures/trajectories.gif)
+## Simulation gallery
 
-*Three experiments, each with its own clock.* The first two panels trace a [figure-eight orbit](examples/three_body.json) and a [double pendulum](examples/chaotic_double_pendulum.py). In the third, a drop hits a shallow pool. Watch small drops break away from the rim and fall back into the pool. The [native Core Graphics renderer](physics_demo/io/video_render_core.m) (v4) reconstructs the surface from 4,568 simulated particles across 161 frames. The splash plays at 1/40 speed.
+![Three bodies following a figure-eight orbit, a chaotic double pendulum and droplets breaking away from a splash.](docs/figures/trajectories.gif)
+
+*Orbits, chaos and free surfaces.* Follow the [three bodies](examples/three_body.json) along one shared path and compare their motion with the [double pendulum](examples/chaotic_double_pendulum.py). The splash plays at 1/40 speed. The [native Core Graphics renderer](physics_demo/io/video_render_core.m) (v4) reconstructs the liquid surface from 4,568 simulated particles.
+
+![A gyroscope precesses about its pivot, two spring-coupled masses exchange motion and cloth settles over a sphere.](docs/figures/mechanics.gif)
+
+*Rotation, vibration and deformation.* Watch the axis of the [gyroscope](examples/gyroscope_precession.json) sweep around the pivot. The two traces show displacement from equilibrium for the [coupled masses](examples/coupled_springs.json). As the [cloth](examples/mesh_cloth_drape.json) settles over the sphere, the largest sampled edge strain reaches **1.69%**.
+
+![Water flows around a sandcastle, a water drop bends a tethered sheet, and two components warm a printed circuit board.](docs/figures/interactions.gif)
+
+*Contact and heat transfer.* Water moves grains at the foot of a [sandcastle](examples/sandcastle_wash.json). In the [tethered sheet](examples/water_sheet_spring_rigid.json) experiment, the spring force reaches **6.97 N**. On the right, two components dissipate 3.3 W in total. The [board model](toolboxes/physics/pcb_thermal_demo.json) starts at 25 °C and reaches a peak of **75.3 °C** after 120 s.
+
+Each panel has its own clock. The temperature map uses a fixed 25–80 °C scale. Measurements come from the solver outputs.
 
 ## Quick start
 
@@ -22,6 +34,29 @@ python3 -m physics_demo query runs/orbit --id orbit-bounds
 ```
 
 Open `runs/orbit/simulation.mp4` to watch the orbit. Run `python3 -m physics_demo inspect runs/orbit` to inspect the saved result. The run directory also contains the normalized scene, execution plan, diagnostics and measurements.
+
+## Scene index
+
+The [examples directory](examples) contains 45 JSON scenes and one Python experiment. To try another JSON scene, replace the input path in the quick start and choose a fresh output directory. To query a quantity later, include it in the scene’s `queries` list before running.
+
+| Area | Experiments |
+| --- | --- |
+| Gravity and orbits | [Figure-eight orbit](examples/three_body.json) · [Separation and orbital bounds](examples/three_body_queries.json) · [Self-gravitating drops](examples/self_gravitating_liquid.json) |
+| Pendulums and constraints | [Rigid rod](examples/rod_pendulum.json) · [Chaotic double pendulum](examples/chaotic_double_pendulum.py) · [Slack rope catching a mass](examples/rope_catch.json) · [Sliders on a rail](examples/sliders_separate.json) |
+| Springs and oscillations | [Free oscillation](examples/spring_oscillator.json) · [Damped oscillator](examples/damped_spring.json) · [Coupled oscillators](examples/coupled_springs.json) · [Traveling disturbance](examples/spring_chain.json) · [Spring pendulum](examples/spring_pendulum.json) |
+| Rigid body dynamics | [Gyroscopic precession](examples/gyroscope_precession.json) · [Torque-free tumbling](examples/torque_free_tumble.json) · [Spring-suspended rigid body](examples/spring_rigid_pendulum.json) |
+| Drop impact and spreading | [Flat surface](examples/droplet_ground.json) · [Spread radius](examples/droplet_radius_query.json) · [Pool impact](examples/droplet_pool.json) · [Sphere impact](examples/droplet_sphere.json) · [Finer sampling](examples/high_detail_droplet_sphere.json) · [Sphere above a pool](examples/cosmetic_hero_splash.json) |
+| Free surfaces and material presets | [Liquid comparison](examples/liquid_preset_showcase.json) · [Moving water mass](examples/water_blob.json) · [Zero-gravity collision](examples/zero_g_droplet_collision.json) · [Three-drop coalescence](examples/microgravity_three_drops.json) · [Pouring into a glass](examples/product_pour_tumbler.json) |
+| Driven flow and obstacles | [Timed jet](examples/geyser.json) · [Fountain through a hoop](examples/fountain_hoop.json) · [Vortex](examples/whirlpool.json) · [Obstacle course](examples/water_obstacle_course.json) · [Bridge piers](examples/flood_bridge_piers.json) · [Water striking a vehicle](examples/vehicle_wading_splash.json) |
+| Granular media | [Radial pulse](examples/sand_blast.json) · [Sandcastle wash](examples/sandcastle_wash.json) · [Wave hitting twin towers](examples/sand_sculpture_wave.json) |
+| Cloth and soft contact | [Draped cloth](examples/mesh_cloth_drape.json) · [Soft body drop](examples/mesh_soft_drop.json) · [Body collision](examples/mesh_soft_collision.json) · [Plug through a flexible ring](examples/mesh_ring_insertion.json) |
+| Meshes from shapes | [Extruded image silhouette](examples/mesh_image_extrusion.json) · [Five-lobed soft body](examples/mesh_imagined_shape.json) |
+| Fluid and solid coupling | [Spring without a collision surface](examples/ghost_spring_water.json) · [Elastic tube](examples/solid_spring_water.json) · [Spring-mounted ball](examples/water_spring_reaction.json) · [Flexible sheet](examples/water_soft_sheet.json) · [Sheet tethered to a rigid body](examples/water_sheet_spring_rigid.json) |
+| Board heat transfer | [Two-component board](toolboxes/physics/pcb_thermal_demo.json) · [Steady and transient conduction](docs/pcb-thermal-design.md) · [Thermal solver](toolboxes/physics/pcb_thermal.py) |
+
+**Build your own experiment.** The [system builders](physics_demo/systems/__init__.py) generate scenes for [single and double pendulums](agent/physics-simulation/references/systems.md) and [finite liquid bursts](agent/physics-simulation/references/ballistic-burst.md). The board model uses the separate [PCB workflow](agent/physics-simulation/references/pcb-thermal.md) with prescribed component powers and convection on both faces.
+
+**How the solvers fit together.** The [backend guide](agent/physics-simulation/references/solver-routing.md) covers the C11 kernels, the Python reference implementation and the analytic slider model. The particle solver combines [DFSPH for liquids](docs/fast-cfd.md) with granular contact and optional [particle self-gravity](agent/physics-simulation/references/particle-gravity.md). [Spring and rod networks](agent/physics-simulation/references/connections.md) and [XPBD triangle meshes](agent/physics-simulation/references/mesh-modeling.md) can run independently. [Coupled scenes](agent/physics-simulation/references/coupling.md) advance particles, meshes and rotating bodies on a shared clock.
 
 ## Measurements
 
@@ -45,16 +80,14 @@ python3 -m physics_demo simulate examples/droplet_ground.json --out runs/water-d
 - **Double pendulum.** The eight-second example reports energy drift and rod-length error. The [accuracy tests](tests/test_pendulum_accuracy.py) compare the Cartesian constraint solver with independent equations in angular coordinates and check convergence under time-step refinement.
 - **Drop impact.** The [flat-ground example](examples/droplet_ground.json) starts with a 3 mm radius drop at rest, 15 mm above the floor. For the splash above, we used a [pool](examples/droplet_pool.json) with a 2.4 mm water layer and a 3.45 mm radius drop moving down at 0.53 m/s. Compared with the flat-ground example, we lowered the model’s `surface_tension` from `10` to `0.35` and `water_adhesion` from `220` to `18`, keeping `viscosity` at `0.03`.
 
-## What it can simulate
+### Measure a spring force
 
-| Area | Examples |
-| --- | --- |
-| Gravity and orbits | [Figure-eight motion](examples/three_body.json), softened N-body gravity, radius and separation bounds |
-| Constraints and rigid bodies | [Gyroscope precession](examples/gyroscope_precession.json), [coupled springs](examples/coupled_springs.json), ropes, rods and sliders |
-| Fluids and granular media | [Liquid presets](examples/liquid_preset_showcase.json), [droplet on a sphere](examples/droplet_sphere.json), [sandcastle erosion](examples/sandcastle_wash.json) |
-| Meshes and contact | [Cloth draping](examples/mesh_cloth_drape.json), [ring insertion](examples/mesh_ring_insertion.json) and [soft-body collisions](examples/mesh_soft_collision.json) |
-| Coupled systems | [Two-way spring and water interaction](examples/water_spring_reaction.json), liquid contact with supported soft and rigid objects |
-| Thermal analysis | [PCB heat spreading](docs/pcb-thermal-design.md), prescribed component powers, convection, steady and transient temperature maps |
+In the center panel of the last animation, a spring connects one corner of the sheet to a moving sphere. Run the scene and query the force recorded at each solver step.
+
+```bash
+python3 -m physics_demo simulate examples/water_sheet_spring_rigid.json --out runs/sheet
+python3 -m physics_demo query runs/sheet --id tether-force
+```
 
 ## Agent integration
 

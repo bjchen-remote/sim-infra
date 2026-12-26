@@ -2,13 +2,25 @@
 
 [English](README.md) · **简体中文**
 
-从场景文件启动物理实验，渲染 MP4 视频，再查询保存的运动轨迹。Python 负责构建场景和分析结果，C11 内核负责推进模拟。AI 智能体可以通过结构化工具接口完成同样的操作。
+用同一套工具模拟三体轨道、观察水滴落在弹簧牵引的薄片上，或追踪热量在电路板上的扩散。用 Python 或 JSON 构建场景，导出视频并查询运动记录。AI 智能体也可以通过结构化接口运行实验。
 
-[快速上手](#快速上手) · [测量结果](#测量结果) · [示例](examples) · [接入智能体](#接入智能体) · [测试](#测试)
+[仿真展示](#仿真展示) · [快速上手](#快速上手) · [算例索引](#算例索引) · [测量结果](#测量结果) · [接入智能体](#接入智能体) · [测试](#测试)
 
-![三个独立计时的实验。三个等质量物体沿八字轨道运行，双摆描出轨迹，水滴撞上浅水面后溅起小水珠。](docs/figures/trajectories.gif)
+## 仿真展示
 
-*三组实验分别计时。* 左图是[八字轨道](examples/three_body.json)，中图是[双摆](examples/chaotic_double_pendulum.py)。右图中，水滴撞上浅水面，水冠边缘破开，小水珠飞起后落回水中。[原生 Core Graphics 渲染器](physics_demo/io/video_render_core.m)（v4）根据 4,568 个模拟粒子的位置重建连续液面。整段飞溅共 161 帧，以原速的 1/40 播放。
+![三个物体沿八字轨道运行，双摆描出混沌轨迹，水冠破开后溅出小水珠。](docs/figures/trajectories.gif)
+
+*轨道、混沌与自由液面。* [三个物体](examples/three_body.json) 沿同一条八字轨道依次运动，中图的[双摆](examples/chaotic_double_pendulum.py) 则描出复杂的轨迹。右侧飞溅以原速的 1/40 播放。[原生 Core Graphics 渲染器](physics_demo/io/video_render_core.m)（v4）根据 4,568 个模拟粒子的位置重建连续液面。
+
+![陀螺绕支点进动，两个弹簧耦合的质点交替振动，布料落在球面上。](docs/figures/mechanics.gif)
+
+*转动、振动与形变。* 左图中，[陀螺](examples/gyroscope_precession.json) 的转轴绕支点扫过。中间两条曲线分别跟踪[耦合振子](examples/coupled_springs.json) 中两个质点相对平衡位置的位移。[布料](examples/mesh_cloth_drape.json) 落在球面上的过程中，采样记录里的最大边应变达到 **1.69%**。
+
+![水流绕过沙堡，水滴压弯弹簧牵引的薄片，两个发热元件使电路板逐渐升温。](docs/figures/interactions.gif)
+
+*接触与传热。* 水流带动[沙堡](examples/sandcastle_wash.json) 底部的颗粒。在[薄片与刚体耦合实验](examples/water_sheet_spring_rigid.json)中，弹簧力达到 **6.97 N**。右图中两个元件的总发热功率为 3.3 W。[电路板模型](toolboxes/physics/pcb_thermal_demo.json) 从 25 °C 开始升温，120 秒后板面最高温度达到 **75.3 °C**。
+
+各画面独立计时。热图色标固定在 25–80 °C。测量值均取自求解器输出。
 
 ## 快速上手
 
@@ -22,6 +34,29 @@ python3 -m physics_demo query runs/orbit --id orbit-bounds
 ```
 
 打开 `runs/orbit/simulation.mp4` 查看轨道。用 `python3 -m physics_demo inspect runs/orbit` 检查结果。运行目录中还保存了规范化后的场景、执行计划、诊断信息和测量结果。
+
+## 算例索引
+
+[示例目录](examples) 收录 45 个 JSON 场景和 1 个 Python 实验。要试跑其他 JSON 场景，替换快速上手命令中的输入路径，并换一个输出目录。需要查询的测量项请在运行前写入场景的 `queries` 列表。
+
+| 类别 | 实验 |
+| --- | --- |
+| 引力与轨道 | [三体八字轨道](examples/three_body.json) · [间距与轨道范围](examples/three_body_queries.json) · [自引力液滴合并](examples/self_gravitating_liquid.json) |
+| 摆与运动约束 | [刚杆摆](examples/rod_pendulum.json) · [混沌双摆](examples/chaotic_double_pendulum.py) · [松绳绷紧](examples/rope_catch.json) · [同轨滑块分离](examples/sliders_separate.json) |
+| 弹簧与振动 | [自由振动](examples/spring_oscillator.json) · [阻尼振动](examples/damped_spring.json) · [耦合振子](examples/coupled_springs.json) · [弹簧链扰动传播](examples/spring_chain.json) · [弹簧摆](examples/spring_pendulum.json) |
+| 刚体动力学 | [陀螺进动](examples/gyroscope_precession.json) · [无外力矩翻滚](examples/torque_free_tumble.json) · [弹簧悬挂刚体](examples/spring_rigid_pendulum.json) |
+| 液滴撞击与铺展 | [平面撞击](examples/droplet_ground.json) · [铺展半径](examples/droplet_radius_query.json) · [撞击水池](examples/droplet_pool.json) · [撞击球面](examples/droplet_sphere.json) · [球面细采样](examples/high_detail_droplet_sphere.json) · [水池中的球面飞溅](examples/cosmetic_hero_splash.json) |
+| 自由液面与材料预设 | [液体对比](examples/liquid_preset_showcase.json) · [运动水团](examples/water_blob.json) · [零重力碰撞](examples/zero_g_droplet_collision.json) · [微重力三滴合并](examples/microgravity_three_drops.json) · [注水入杯](examples/product_pour_tumbler.json) |
+| 外场驱动与绕流 | [脉冲射流](examples/geyser.json) · [喷泉穿环](examples/fountain_hoop.json) · [旋涡](examples/whirlpool.json) · [障碍绕流](examples/water_obstacle_course.json) · [桥墩绕流](examples/flood_bridge_piers.json) · [水流冲击车体](examples/vehicle_wading_splash.json) |
+| 颗粒介质 | [径向脉冲](examples/sand_blast.json) · [水流冲刷沙堡](examples/sandcastle_wash.json) · [波浪冲击双塔沙雕](examples/sand_sculpture_wave.json) |
+| 布料与软体接触 | [布料垂落](examples/mesh_cloth_drape.json) · [软体落地](examples/mesh_soft_drop.json) · [软体碰撞](examples/mesh_soft_collision.json) · [锥塞撑开软环](examples/mesh_ring_insertion.json) |
+| 几何建模与形变 | [图像轮廓拉伸](examples/mesh_image_extrusion.json) · [五瓣软体](examples/mesh_imagined_shape.json) |
+| 流固耦合 | [无碰撞面的弹簧](examples/ghost_spring_water.json) · [弹性管](examples/solid_spring_water.json) · [弹簧球](examples/water_spring_reaction.json) · [柔性薄片](examples/water_soft_sheet.json) · [薄片与刚体弹簧连接](examples/water_sheet_spring_rigid.json) |
+| 板级传热 | [双热源电路板](toolboxes/physics/pcb_thermal_demo.json) · [稳态与瞬态导热](docs/pcb-thermal-design.md) · [热求解器](toolboxes/physics/pcb_thermal.py) |
+
+**自建实验**　[系统生成器](physics_demo/systems/__init__.py) 可以按参数生成[单摆、双摆](agent/physics-simulation/references/systems.md)和[有限体积液体喷射](agent/physics-simulation/references/ballistic-burst.md)场景。电路板模型使用独立的 [PCB 热分析流程](agent/physics-simulation/references/pcb-thermal.md)，需要指定元件功率和板面两侧的对流换热条件。
+
+**求解器如何协作**　[后端指南](agent/physics-simulation/references/solver-routing.md) 介绍了 C11 内核、Python 参考实现和一维滑块解析模型。粒子求解器支持 [DFSPH 液体](docs/fast-cfd.md)、颗粒接触和可选的[粒子自引力](agent/physics-simulation/references/particle-gravity.md)。[弹簧与杆件网络](agent/physics-simulation/references/connections.md)和 [XPBD 三角网格](agent/physics-simulation/references/mesh-modeling.md)可独立运行。[耦合场景](agent/physics-simulation/references/coupling.md)在同一时钟下推进粒子、网格与旋转刚体。
 
 ## 测量结果
 
@@ -45,16 +80,14 @@ python3 -m physics_demo simulate examples/droplet_ground.json --out runs/water-d
 - **双摆**　八秒算例会报告能量漂移和杆长误差。[精度测试](tests/test_pendulum_accuracy.py) 将笛卡尔坐标约束求解器与独立的角坐标方程对照，并在缩小时间步长时检查收敛性。
 - **水滴撞击**　[平地算例](examples/droplet_ground.json) 让半径 3 mm 的水滴从中心离地 15 mm 处静止下落。上方的飞溅演示采用与[水池算例](examples/droplet_pool.json)类似的布置，水层厚 2.4 mm，水滴半径 3.45 mm，初始向下速度为 0.53 m/s。相对平地算例，模型参数 `surface_tension` 从 `10` 调至 `0.35`，`water_adhesion` 从 `220` 调至 `18`，`viscosity` 保持 `0.03`。
 
-## 可模拟的系统
+### 测量弹簧力
 
-| 领域 | 示例 |
-| --- | --- |
-| 引力与轨道 | [八字轨道](examples/three_body.json)、带软化的多体引力、半径和间距约束 |
-| 约束与刚体 | [陀螺进动](examples/gyroscope_precession.json)、[耦合弹簧](examples/coupled_springs.json)、绳、杆和滑块 |
-| 流体与颗粒 | [液体预设](examples/liquid_preset_showcase.json)、[水滴撞球](examples/droplet_sphere.json)、[水流冲刷沙堡](examples/sandcastle_wash.json) |
-| 网格与接触 | [布料垂落](examples/mesh_cloth_drape.json)、[圆环嵌入](examples/mesh_ring_insertion.json)、[软体碰撞](examples/mesh_soft_collision.json) |
-| 耦合系统 | [弹簧与水的双向作用](examples/water_spring_reaction.json)、液体与受支撑的软体和刚体接触 |
-| 热分析 | [电路板散热](docs/pcb-thermal-design.md)、给定元件功率、对流、稳态及瞬态温度场 |
+最后一组动图的中间画面里，一根弹簧连接薄片的一角和一个运动的球体。运行这个场景，就能查询每个求解步记录的弹簧力。
+
+```bash
+python3 -m physics_demo simulate examples/water_sheet_spring_rigid.json --out runs/sheet
+python3 -m physics_demo query runs/sheet --id tether-force
+```
 
 ## 接入智能体
 

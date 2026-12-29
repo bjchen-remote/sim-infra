@@ -27,8 +27,8 @@ Each panel has its own clock. The temperature map uses a fixed 25–80 °C scale
 The full video workflow runs on **macOS** with **Python 3.9+** and **Xcode Command Line Tools**. The mechanical examples use the Python standard library and compile the native kernels on first use. They require no model account or API key.
 
 ```bash
-git clone https://github.com/bjchen-remote/phy_engine_demo.git
-cd phy_engine_demo
+git clone https://github.com/bjchen-remote/sim-infra.git
+cd sim-infra
 python3 -m physics_demo simulate examples/three_body_queries.json --out runs/orbit
 python3 -m physics_demo query runs/orbit --id orbit-bounds
 ```
@@ -138,4 +138,4 @@ The [toolbox manifest](toolboxes/physics/toolbox.json) identifies the physics 1.
 
 ## License
 
-[MIT](LICENSE). Please include a reproducible scene when [reporting an issue](https://github.com/bjchen-remote/phy_engine_demo/issues).
+[MIT](LICENSE). Please include a reproducible scene when [reporting an issue](https://github.com/bjchen-remote/sim-infra/issues).

@@ -27,8 +27,8 @@
 完整的视频流程需要 **macOS**、**Python 3.9 或更高版本**和 **Xcode 命令行工具**。力学示例使用 Python 标准库，首次运行自动编译原生内核，无需模型账号或 API 密钥。
 
 ```bash
-git clone https://github.com/bjchen-remote/phy_engine_demo.git
-cd phy_engine_demo
+git clone https://github.com/bjchen-remote/sim-infra.git
+cd sim-infra
 python3 -m physics_demo simulate examples/three_body_queries.json --out runs/orbit
 python3 -m physics_demo query runs/orbit --id orbit-bounds
 ```
@@ -138,4 +138,4 @@ python3 toolboxes/build_physics.py --check
 
 ## 许可证
 
-本项目采用 [MIT 许可证](LICENSE)。[报告问题](https://github.com/bjchen-remote/phy_engine_demo/issues)时请附上能复现问题的场景。
+本项目采用 [MIT 许可证](LICENSE)。[报告问题](https://github.com/bjchen-remote/sim-infra/issues)时请附上能复现问题的场景。
